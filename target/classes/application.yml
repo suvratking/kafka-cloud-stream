@@ -1,0 +1,35 @@
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://localhost:postgres/testdb?currentSchema=r2dbc
+    username: postgres
+    password: password
+
+
+  cloud:
+    function:
+      definition: orderSupplier;paymentEventConsumer;testEventConsumer
+    stream:
+      kafka:
+        binder:
+          brokers: localhost:9092
+#          configuration:
+#            key.serializer: org.apache.kafka.common.serialization.StringSerializer
+#            value.serializer: org.apache.kafka.common.serialization.StringSerializer
+#            key.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#            value.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      bindings:
+        orderSupplier-out-0:
+          destination: product-events
+        paymentEventConsumer-in-0:
+          destination: product-events
+        testEventConsumer-in-0:
+          destination: product-events
+
+
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui-custom.html
+  api-docs:
+    path: /v3/api-docs
