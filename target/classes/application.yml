@@ -1,8 +1,12 @@
 spring:
   r2dbc:
-    url: r2dbc:postgresql://localhost:postgres/testdb?currentSchema=r2dbc
-    username: postgres
-    password: password
+    url: r2dbc:postgresql://localhost:5440/spring_kafka_test?currentSchema=r2dbc
+    username: spring_user
+    password: spring_password
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
 
 
   cloud:
@@ -12,18 +16,35 @@ spring:
       kafka:
         binder:
           brokers: localhost:9092
-#          configuration:
-#            key.serializer: org.apache.kafka.common.serialization.StringSerializer
-#            value.serializer: org.apache.kafka.common.serialization.StringSerializer
-#            key.deserializer: org.apache.kafka.common.serialization.StringDeserializer
-#            value.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+        bindings:
+          orderSupplier-out-0:
+            producer:
+              configuration:
+                key.serializer: org.apache.kafka.common.serialization.StringSerializer
+                value.serializer: com.king.kafka.ProductSerializer
+          paymentEventConsumer-in-0:
+            consumer:
+              configuration:
+                key.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+                value.deserializer: com.king.kafka.ProductDeserializer
+          testEventConsumer-in-0:
+            consumer:
+              configuration:
+                key.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+                value.deserializer: com.king.kafka.ProductDeserializer
       bindings:
         orderSupplier-out-0:
           destination: product-events
+          producer:
+            use-native-encoding: true
         paymentEventConsumer-in-0:
           destination: product-events
+          consumer:
+            use-native-decoding: true
         testEventConsumer-in-0:
           destination: product-events
+          consumer:
+            use-native-decoding: true
 
 
 
